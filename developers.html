@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developers | Strativault</title>
+<meta name="description" content="Strativault is S3-compatible cloud object storage for backups, archives, media and data lakes: hot and archive storage, immutable backups with Object Lock and private buckets, billed on actual usage.">
+<meta property="og:title" content="Developers | Strativault">
+<meta property="og:description" content="Strativault is S3-compatible cloud object storage for backups, archives, media and data lakes: hot and archive storage, immutable backups with Object Lock and private buckets, billed on actual usage.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>:root{--primary:#0e7490;--primary-dark:#155e75;--accent:#f59e0b;--ink:#0b1324;--hero-from:#082f49;--hero-to:#0e7490;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+</head>
+<body>
+<div class="announce"><a href="products/archive-storage.html">New: Archive Storage is now available in Asia Pacific (Singapore) <span aria-hidden="true">→</span></a></div>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="index.html" aria-label="Strativault home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a>
+<button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main"><a href="products/index.html">Products</a><a href="solutions.html">Solutions</a><a href="pricing.html">Pricing</a><a href="partners.html">Partners</a><a href="developers.html" class="active">Developers</a><a href="company.html">Company</a></nav>
+<div class="header-actions"><a class="link-quiet" href="contact.html">Contact</a><a class="btn btn-primary btn-sm" href="contact.html?topic=sales">Talk to sales</a></div>
+</div>
+</header>
+<main id="main">
+<section class="page-hero"><div class="container">
+<p class="eyebrow">Developers</p><h1>Build on Strativault</h1><p class="lead">Store data with the S3 API and automate resale and provisioning with the Partner API.</p>
+</div></section><section class="section"><div class="container"><div class="grid-2"><div class="card"><div class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="7" y="8" width="10" height="7" rx="2"/><polyline points="10,8 10,3"/><polyline points="14,8 14,3"/><polyline points="12,15 12,21"/></svg></div><h3>Partner API</h3><p>Catalog of meters, customers, resellers, storage accounts, daily usage, rated charges per billing period and webhooks.</p></div><div class="card"><div class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><polyline points="8,7 3,12 8,17"/><polyline points="16,7 21,12 16,17"/><polyline points="14,4 10,20"/></svg></div><h3>S3-compatible API</h3><p>Use any S3 SDK or tool against <code>https://s3.&lt;region&gt;.strativault.example</code> with Signature V4.</p></div><div class="card"><div class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><polyline points="8,10 8,7 12,4 16,7 16,10"/></svg></div><h3>Sandbox</h3><p>Registered partners get sandbox credentials in the partner console. Sandbox accounts store up to 50 GB and create no charges.</p></div><div class="card"><div class="card-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12,7 12,12 16,14"/></svg></div><h3>Versioning and changelog</h3><p>Partner API v2 is current. Each major version is supported for 24 months after its successor is released.</p></div></div></div></section><section class="section alt"><div class="container"><div class="section-head"><h2>Strativault Partner API</h2><p class="lead-dark">Version 2.4, updated 6 November 2026. Read it online or <a href="docs/strativault-api.md">download it as Markdown</a>.</p></div>
+<div class="doc-links"><a class="doc-link" href="docs/index.html"><strong>Overview</strong><span>REST API for partners, distributors and marketplaces to resell Strativault on a pay-per-use basis: meter catalog, customers, resellers, storage accounts, daily usage and rated charges per customer and billing period.</span></a><a class="doc-link" href="docs/getting-started.html"><strong>Getting started</strong><span>Environments, conventions, pagination, idempotency and errors.</span></a><a class="doc-link" href="docs/authentication.html"><strong>Authentication</strong><span>OAuth 2.0 client credentials, scopes and the credential check.</span></a><a class="doc-link" href="docs/catalog.html"><strong>Catalog and pricing</strong><span>Metered SKUs with partner cost and suggested retail price, plans and price change notices.</span></a><a class="doc-link" href="docs/customers.html"><strong>Customers</strong><span>Create, find, read, update and delete end customers.</span></a><a class="doc-link" href="docs/resellers.html"><strong>Resellers</strong><span>Two-tier distribution: distributors create resellers and customers under them.</span></a><a class="doc-link" href="docs/storage-accounts.html"><strong>Storage accounts</strong><span>The subscription: create, read, list, change plan, suspend, resume and close.</span></a><a class="doc-link" href="docs/usage.html"><strong>Usage</strong><span>Metered quantities per customer, per meter and per day.</span></a><a class="doc-link" href="docs/billing.html"><strong>Billing periods and charges</strong><span>Monthly billing periods and the final rated charges per customer and meter.</span></a><a class="doc-link" href="docs/webhooks.html"><strong>Webhooks</strong><span>Storage account lifecycle, billing and catalog events pushed to your endpoint.</span></a></div></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-brand"><a class="brand" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a><p>S3-compatible cloud object storage in five regions, sold directly and through partners worldwide.</p>
+<p class="small">Strativault, Inc.<br>1700 Lincoln Street, Suite 2600, Denver, CO 80203, United States</p></div>
+<div><h4>Products</h4><ul><li><a href="products/hot-storage.html">Strativault Hot Storage</a></li><li><a href="products/archive-storage.html">Strativault Archive Storage</a></li><li><a href="products/backup-target.html">Strativault Backup Target</a></li><li><a href="products/private-buckets.html">Strativault Object Lock and Private Buckets</a></li><li><a href="products/managed-vault.html">Strativault Managed Vault</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="developers.html">Developers</a></li><li><a href="docs/index.html">Partner API reference</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="solutions.html">Solutions</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="company.html">About us</a></li><li><a href="partners.html">Partner program</a></li><li><a href="contact.html">Contact sales</a></li><li><a href="contact.html?topic=support">Support</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="legal/terms.html">Terms of service</a></li><li><a href="legal/privacy.html">Privacy notice</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© 2026 Strativault, Inc.. All rights reserved.</span><span>strativault.example</span></div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
