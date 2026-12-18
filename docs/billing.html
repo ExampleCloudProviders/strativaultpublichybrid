@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing periods and charges | Strativault</title>
+<meta name="description" content="Monthly billing periods and the final rated charges per customer and meter.">
+<meta property="og:title" content="Billing periods and charges | Strativault">
+<meta property="og:description" content="Monthly billing periods and the final rated charges per customer and meter.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>:root{--primary:#0e7490;--primary-dark:#155e75;--accent:#f59e0b;--ink:#0b1324;--hero-from:#082f49;--hero-to:#0e7490;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+</head>
+<body>
+<div class="announce"><a href="../products/archive-storage.html">New: Archive Storage is now available in Asia Pacific (Singapore) <span aria-hidden="true">→</span></a></div>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="../index.html" aria-label="Strativault home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a>
+<button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main"><a href="../products/index.html">Products</a><a href="../solutions.html">Solutions</a><a href="../pricing.html">Pricing</a><a href="../partners.html">Partners</a><a href="../developers.html" class="active">Developers</a><a href="../company.html">Company</a></nav>
+<div class="header-actions"><a class="link-quiet" href="../contact.html">Contact</a><a class="btn btn-primary btn-sm" href="../contact.html?topic=sales">Talk to sales</a></div>
+</div>
+</header>
+<main id="main">
+<section class="docs-hero"><div class="container"><p class="eyebrow"><a href="index.html">Strativault Partner API</a></p><h1>Billing periods and charges</h1><p class="lead-dark">Monthly billing periods and the final rated charges per customer and meter.</p></div></section>
+<section class="section"><div class="container docs-layout"><aside class="docs-nav"><p class="docs-nav-title">Partner API reference</p><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="authentication.html">Authentication</a><a href="catalog.html">Catalog and pricing</a><a href="customers.html">Customers</a><a href="resellers.html">Resellers</a><a href="storage-accounts.html">Storage accounts</a><a href="usage.html">Usage</a><a href="billing.html" class="active">Billing periods and charges</a><a href="webhooks.html">Webhooks</a><a class="docs-md" href="strativault-api.md">Download as Markdown</a></aside><article class="docs-content prose"><p>Strativault bills in calendar-month periods, in arrears. A period is <code>open</code> while its month is running and until rating completes, then <code>closed</code>. Periods close by 06:00 UTC on the third day of the following month and the <code>billing.period_closed</code> webhook is sent. Charges of a closed period are final: they match the partner invoice line for line and never change.</p>
+<div class="table-wrap"><table><thead><tr><th>Period status</th><th>Charges</th></tr></thead><tbody><tr><td><code>open</code></td><td>Running estimates rated with the current usage, flagged <code>estimated: true</code>; they change as usage arrives</td></tr><tr><td><code>closed</code></td><td>Final rated charges, <code>estimated: false</code>; the partner invoice is issued from them</td></tr></tbody></table></div>
+<div class="endpoint" id="get-billing-periods">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/billing/periods</code></div>
+<h4>List billing periods</h4>
+<h5>Parameters</h5>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>status</td><td>query</td><td>string</td><td>no</td><td><code>open</code> or <code>closed</code></td></tr><tr><td>limit</td><td>query</td><td>integer</td><td>no</td><td>Default 12</td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;data&quot;: [
+    {
+      &quot;period&quot;: &quot;2026-11&quot;,
+      &quot;status&quot;: &quot;open&quot;,
+      &quot;starts_on&quot;: &quot;2026-11-01&quot;,
+      &quot;ends_on&quot;: &quot;2026-11-30&quot;,
+      &quot;closed_at&quot;: null,
+      &quot;currency&quot;: &quot;USD&quot;
+    },
+    {
+      &quot;period&quot;: &quot;2026-10&quot;,
+      &quot;status&quot;: &quot;closed&quot;,
+      &quot;starts_on&quot;: &quot;2026-10-01&quot;,
+      &quot;ends_on&quot;: &quot;2026-10-31&quot;,
+      &quot;closed_at&quot;: &quot;2026-11-03T05:42:10Z&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;invoice_number&quot;: &quot;SV-INV-2026-104417&quot;
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}</code></pre>
+</div>
+<div class="endpoint" id="get-billing-periods-period-charges">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/billing/periods/{period}/charges</code></div>
+<h4>Get rated charges</h4>
+<p>Returns one line per customer, storage account and meter, with the quantity, your unit cost, the suggested unit retail price and both amounts. Tiered meters return one line per tier. Filter by customer to bill one customer.</p>
+<h5>Parameters</h5>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>period</td><td>path</td><td>string</td><td>yes</td><td>Month as <code>YYYY-MM</code></td></tr><tr><td>customer_id</td><td>query</td><td>string</td><td>no</td><td>Charges of one customer</td></tr><tr><td>reseller_id</td><td>query</td><td>string</td><td>no</td><td>Charges of one reseller&#x27;s customers</td></tr><tr><td>storage_account_id</td><td>query</td><td>string</td><td>no</td><td>Charges of one storage account</td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;period&quot;: &quot;2026-10&quot;,
+  &quot;status&quot;: &quot;closed&quot;,
+  &quot;estimated&quot;: false,
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+  &quot;lines&quot;: [
+    {
+      &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+      &quot;customer_external_ref&quot;: &quot;ACC-58120&quot;,
+      &quot;storage_account_id&quot;: &quot;sta_2NV8WX&quot;,
+      &quot;storage_account_external_ref&quot;: &quot;8C2E41D7-5B0A-4F6E-9D13-7A2B6E0C9F54&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;meter_id&quot;: &quot;SV-HOT-GBM&quot;,
+      &quot;description&quot;: &quot;Hot storage, eu-central, 0-500 TB&quot;,
+      &quot;quantity&quot;: 18240.5,
+      &quot;unit&quot;: &quot;GB-month&quot;,
+      &quot;unit_cost&quot;: 0.0051,
+      &quot;unit_retail_price&quot;: 0.0068,
+      &quot;cost_amount&quot;: 93.03,
+      &quot;retail_amount&quot;: 124.04
+    },
+    {
+      &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+      &quot;customer_external_ref&quot;: &quot;ACC-58120&quot;,
+      &quot;storage_account_id&quot;: &quot;sta_2NV8WX&quot;,
+      &quot;storage_account_external_ref&quot;: &quot;8C2E41D7-5B0A-4F6E-9D13-7A2B6E0C9F54&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;meter_id&quot;: &quot;SV-ARC-GBM&quot;,
+      &quot;description&quot;: &quot;Archive storage, eu-central&quot;,
+      &quot;quantity&quot;: 52000.0,
+      &quot;unit&quot;: &quot;GB-month&quot;,
+      &quot;unit_cost&quot;: 0.0016,
+      &quot;unit_retail_price&quot;: 0.0021,
+      &quot;cost_amount&quot;: 83.2,
+      &quot;retail_amount&quot;: 109.2
+    },
+    {
+      &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+      &quot;customer_external_ref&quot;: &quot;ACC-58120&quot;,
+      &quot;storage_account_id&quot;: &quot;sta_2NV8WX&quot;,
+      &quot;storage_account_external_ref&quot;: &quot;8C2E41D7-5B0A-4F6E-9D13-7A2B6E0C9F54&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;meter_id&quot;: &quot;SV-EGR-GB&quot;,
+      &quot;description&quot;: &quot;Egress beyond the free allowance, eu-central&quot;,
+      &quot;quantity&quot;: 1250.0,
+      &quot;unit&quot;: &quot;GB&quot;,
+      &quot;unit_cost&quot;: 0.0075,
+      &quot;unit_retail_price&quot;: 0.01,
+      &quot;cost_amount&quot;: 9.38,
+      &quot;retail_amount&quot;: 12.5
+    },
+    {
+      &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+      &quot;customer_external_ref&quot;: &quot;ACC-58120&quot;,
+      &quot;storage_account_id&quot;: &quot;sta_2NV8WX&quot;,
+      &quot;storage_account_external_ref&quot;: &quot;8C2E41D7-5B0A-4F6E-9D13-7A2B6E0C9F54&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;meter_id&quot;: &quot;SV-REQ-A&quot;,
+      &quot;description&quot;: &quot;Class A requests, eu-central&quot;,
+      &quot;quantity&quot;: 412.6,
+      &quot;unit&quot;: &quot;10,000 requests&quot;,
+      &quot;unit_cost&quot;: 0.0034,
+      &quot;unit_retail_price&quot;: 0.0045,
+      &quot;cost_amount&quot;: 1.4,
+      &quot;retail_amount&quot;: 1.86
+    },
+    {
+      &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+      &quot;customer_external_ref&quot;: &quot;ACC-58120&quot;,
+      &quot;storage_account_id&quot;: &quot;sta_2NV8WX&quot;,
+      &quot;storage_account_external_ref&quot;: &quot;8C2E41D7-5B0A-4F6E-9D13-7A2B6E0C9F54&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;meter_id&quot;: &quot;SV-REQ-B&quot;,
+      &quot;description&quot;: &quot;Class B requests, eu-central&quot;,
+      &quot;quantity&quot;: 2981.3,
+      &quot;unit&quot;: &quot;10,000 requests&quot;,
+      &quot;unit_cost&quot;: 0.0003,
+      &quot;unit_retail_price&quot;: 0.0004,
+      &quot;cost_amount&quot;: 0.89,
+      &quot;retail_amount&quot;: 1.19
+    }
+  ],
+  &quot;totals&quot;: {
+    &quot;cost_amount&quot;: 187.9,
+    &quot;retail_amount&quot;: 248.79
+  },
+  &quot;next_cursor&quot;: null
+}</code></pre>
+<h5>Errors</h5>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>404</td><td>period_not_found</td><td>No billing period for this month</td></tr></tbody></table></div>
+</div>
+<h3>Managed Vault recurring fee and overage</h3><p>A storage account on a Managed Vault plan has two kinds of lines in its billing period. The <strong>recurring</strong> line has <code>meter_id</code> <code>SV-MV-250-BASE</code> or <code>SV-MV-1000-BASE</code>, <code>unit</code> <code>month</code> and quantity 1; it is billed in advance for the next month, or for twelve months on annual terms. The <strong>pay-per-use</strong> lines have the overage meters (<code>SV-MV-HOT-GBM</code>, <code>SV-MV-EGR-GB</code>, <code>SV-MV-REQ-A</code>, <code>SV-MV-REQ-B</code>) and carry only the quantity above the plan's included allowance. Accounts that started or closed during the month have the base fee prorated by day.</p><pre class="code" data-lang="json"><code>[
+  {
+    &quot;customer_id&quot;: &quot;cus_3BM7RA&quot;,
+    &quot;storage_account_id&quot;: &quot;sta_4KP9TY&quot;,
+    &quot;plan&quot;: &quot;managed-250&quot;,
+    &quot;meter_id&quot;: &quot;SV-MV-250-BASE&quot;,
+    &quot;charge_type&quot;: &quot;recurring&quot;,
+    &quot;description&quot;: &quot;Managed 250 base fee&quot;,
+    &quot;quantity&quot;: 1,
+    &quot;unit&quot;: &quot;month&quot;,
+    &quot;unit_cost&quot;: 187.5,
+    &quot;unit_retail_price&quot;: 250.0,
+    &quot;cost_amount&quot;: 187.5,
+    &quot;retail_amount&quot;: 250.0
+  },
+  {
+    &quot;customer_id&quot;: &quot;cus_3BM7RA&quot;,
+    &quot;storage_account_id&quot;: &quot;sta_4KP9TY&quot;,
+    &quot;plan&quot;: &quot;managed-250&quot;,
+    &quot;meter_id&quot;: &quot;SV-MV-HOT-GBM&quot;,
+    &quot;charge_type&quot;: &quot;usage&quot;,
+    &quot;description&quot;: &quot;Hot storage above the included 25,000 GB-months&quot;,
+    &quot;quantity&quot;: 6120.4,
+    &quot;unit&quot;: &quot;GB-month&quot;,
+    &quot;unit_cost&quot;: 0.0045,
+    &quot;unit_retail_price&quot;: 0.006,
+    &quot;cost_amount&quot;: 27.54,
+    &quot;retail_amount&quot;: 36.72
+  }
+]</code></pre><h3>Commit plan shortfall</h3>
+<p>When a storage account on a commit plan is charged less than its minimum monthly spend, the period holds one extra line with <code>meter_id</code> <code>SV-COMMIT-MIN</code>, <code>unit</code> <code>USD</code>, quantity 1 and the difference as the amount, at partner cost and at suggested retail price. Accounts that started or closed during the month have the minimum prorated by day.</p>
+<pre class="code" data-lang="json"><code>{
+  &quot;customer_id&quot;: &quot;cus_3BM7RA&quot;,
+  &quot;storage_account_id&quot;: &quot;sta_7HD1QE&quot;,
+  &quot;plan&quot;: &quot;commit-500&quot;,
+  &quot;meter_id&quot;: &quot;SV-COMMIT-MIN&quot;,
+  &quot;description&quot;: &quot;Commit 500 minimum monthly spend, shortfall&quot;,
+  &quot;quantity&quot;: 1,
+  &quot;unit&quot;: &quot;USD&quot;,
+  &quot;unit_cost&quot;: 62.18,
+  &quot;unit_retail_price&quot;: 82.91,
+  &quot;cost_amount&quot;: 62.18,
+  &quot;retail_amount&quot;: 82.91
+}</code></pre>
+<p>While a period is <code>open</code> the same call returns <code>&quot;status&quot;: &quot;open&quot;</code> and <code>&quot;estimated&quot;: true</code>, with lines rated on the usage received so far.</p><nav class="docs-pager"><a href="usage.html">← Usage</a><a href="webhooks.html">Webhooks →</a></nav></article></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-brand"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a><p>S3-compatible cloud object storage in five regions, sold directly and through partners worldwide.</p>
+<p class="small">Strativault, Inc.<br>1700 Lincoln Street, Suite 2600, Denver, CO 80203, United States</p></div>
+<div><h4>Products</h4><ul><li><a href="../products/hot-storage.html">Strativault Hot Storage</a></li><li><a href="../products/archive-storage.html">Strativault Archive Storage</a></li><li><a href="../products/backup-target.html">Strativault Backup Target</a></li><li><a href="../products/private-buckets.html">Strativault Object Lock and Private Buckets</a></li><li><a href="../products/managed-vault.html">Strativault Managed Vault</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="../developers.html">Developers</a></li><li><a href="../docs/index.html">Partner API reference</a></li><li><a href="../pricing.html">Pricing</a></li><li><a href="../solutions.html">Solutions</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="../company.html">About us</a></li><li><a href="../partners.html">Partner program</a></li><li><a href="../contact.html">Contact sales</a></li><li><a href="../contact.html?topic=support">Support</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="../legal/terms.html">Terms of service</a></li><li><a href="../legal/privacy.html">Privacy notice</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© 2026 Strativault, Inc.. All rights reserved.</span><span>strativault.example</span></div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

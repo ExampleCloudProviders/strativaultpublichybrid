@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage accounts | Strativault</title>
+<meta name="description" content="The subscription: create, read, list, change plan, suspend, resume and close.">
+<meta property="og:title" content="Storage accounts | Strativault">
+<meta property="og:description" content="The subscription: create, read, list, change plan, suspend, resume and close.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>:root{--primary:#0e7490;--primary-dark:#155e75;--accent:#f59e0b;--ink:#0b1324;--hero-from:#082f49;--hero-to:#0e7490;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+</head>
+<body>
+<div class="announce"><a href="../products/archive-storage.html">New: Archive Storage is now available in Asia Pacific (Singapore) <span aria-hidden="true">→</span></a></div>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="../index.html" aria-label="Strativault home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a>
+<button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main"><a href="../products/index.html">Products</a><a href="../solutions.html">Solutions</a><a href="../pricing.html">Pricing</a><a href="../partners.html">Partners</a><a href="../developers.html" class="active">Developers</a><a href="../company.html">Company</a></nav>
+<div class="header-actions"><a class="link-quiet" href="../contact.html">Contact</a><a class="btn btn-primary btn-sm" href="../contact.html?topic=sales">Talk to sales</a></div>
+</div>
+</header>
+<main id="main">
+<section class="docs-hero"><div class="container"><p class="eyebrow"><a href="index.html">Strativault Partner API</a></p><h1>Storage accounts</h1><p class="lead-dark">The subscription: create, read, list, change plan, suspend, resume and close.</p></div></section>
+<section class="section"><div class="container docs-layout"><aside class="docs-nav"><p class="docs-nav-title">Partner API reference</p><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="authentication.html">Authentication</a><a href="catalog.html">Catalog and pricing</a><a href="customers.html">Customers</a><a href="resellers.html">Resellers</a><a href="storage-accounts.html" class="active">Storage accounts</a><a href="usage.html">Usage</a><a href="billing.html">Billing periods and charges</a><a href="webhooks.html">Webhooks</a><a class="docs-md" href="strativault-api.md">Download as Markdown</a></aside><article class="docs-content prose"><p>A storage account is what a customer subscribes to: one S3 namespace in one region, with its own buckets, access keys and console, on one plan. A customer can have several storage accounts, for example one per region. There is no quantity to choose: a storage account is always quantity 1, and everything it uses is measured by the meters and charged in arrears.</p>
+<p>Creating a storage account is asynchronous and usually completes within 30 seconds. It starts in <code>provisioning</code>, moves to <code>active</code> and the <code>storage_account.activated</code> webhook is sent. The response contains the S3 endpoint and the console URL; access keys are created by the customer in the console and are never returned by the API.</p>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>Meaning</th><th>Charged</th></tr></thead><tbody><tr><td><code>provisioning</code></td><td>Request accepted, account being created</td><td>No</td></tr><tr><td><code>active</code></td><td>S3 access enabled</td><td>Yes, by usage</td></tr><tr><td><code>suspended</code></td><td>S3 access blocked (requests return <code>403 AccountSuspended</code>), data kept</td><td>Storage only</td></tr><tr><td><code>closing</code></td><td>Closed; S3 access blocked; data permanently deleted 30 days after closing</td><td>No</td></tr><tr><td><code>closed</code></td><td>Data deleted</td><td>No</td></tr><tr><td><code>failed</code></td><td>Creation failed; see <code>failure_reason</code></td><td>No</td></tr></tbody></table></div>
+<div class="endpoint" id="post-storage-accounts">
+<div class="endpoint-head"><span class="method method-post">POST</span><code class="path">/storage-accounts</code></div>
+<h4>Create a storage account</h4>
+<h5>Request body</h5>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>customer_id</td><td>string</td><td>yes</td><td>Customer ID</td></tr><tr><td>name</td><td>string</td><td>yes</td><td>Display name, 3 to 63 characters</td></tr><tr><td>region</td><td>string</td><td>no</td><td>Region code; default is the customer&#x27;s home region</td></tr><tr><td>plan</td><td>string</td><td>yes</td><td><code>payg</code>, <code>commit-500</code> or <code>commit-2500</code></td></tr><tr><td>external_ref</td><td>string</td><td>no</td><td>Your subscription ID, unique per partner</td></tr></tbody></table></div>
+<h5>Example request</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+  &quot;name&quot;: &quot;kestrel-backups&quot;,
+  &quot;region&quot;: &quot;eu-central&quot;,
+  &quot;plan&quot;: &quot;commit-500&quot;,
+  &quot;external_ref&quot;: &quot;8C2E41D7-5B0A-4F6E-9D13-7A2B6E0C9F54&quot;
+}</code></pre>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;sta_2NV8WX&quot;,
+  &quot;status&quot;: &quot;provisioning&quot;,
+  &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+  &quot;name&quot;: &quot;kestrel-backups&quot;,
+  &quot;region&quot;: &quot;eu-central&quot;,
+  &quot;plan&quot;: &quot;commit-500&quot;,
+  &quot;quantity&quot;: 1,
+  &quot;external_ref&quot;: &quot;8C2E41D7-5B0A-4F6E-9D13-7A2B6E0C9F54&quot;,
+  &quot;s3_endpoint&quot;: &quot;https://s3.eu-central.strativault.example&quot;,
+  &quot;console_url&quot;: &quot;https://console.strativault.example/a/sta_2NV8WX&quot;,
+  &quot;created_at&quot;: &quot;2026-11-02T10:45:31Z&quot;
+}</code></pre>
+<h5>Errors</h5>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>404</td><td>customer_not_found</td><td>Unknown or deleted customer</td></tr><tr><td>400</td><td>region_not_available</td><td>Unknown region code</td></tr><tr><td>400</td><td>plan_not_available</td><td>Unknown plan code</td></tr><tr><td>409</td><td>external_ref_exists</td><td>A storage account with this <code>external_ref</code> exists</td></tr><tr><td>409</td><td>name_taken</td><td>The customer already has a storage account with this name</td></tr></tbody></table></div>
+</div>
+<div class="endpoint" id="get-storage-accounts-id">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/storage-accounts/{id}</code></div>
+<h4>Get a storage account</h4>
+<p>Returns the storage account with its status, plan, endpoint and the current month&#x27;s stored volume.</p>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;sta_2NV8WX&quot;,
+  &quot;status&quot;: &quot;active&quot;,
+  &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+  &quot;name&quot;: &quot;kestrel-backups&quot;,
+  &quot;region&quot;: &quot;eu-central&quot;,
+  &quot;plan&quot;: &quot;commit-500&quot;,
+  &quot;pending_plan&quot;: null,
+  &quot;quantity&quot;: 1,
+  &quot;s3_endpoint&quot;: &quot;https://s3.eu-central.strativault.example&quot;,
+  &quot;console_url&quot;: &quot;https://console.strativault.example/a/sta_2NV8WX&quot;,
+  &quot;stored_gb&quot;: {
+    &quot;hot&quot;: 18120.4,
+    &quot;archive&quot;: 52004.9
+  },
+  &quot;activated_at&quot;: &quot;2026-11-02T10:45:58Z&quot;
+}</code></pre>
+</div>
+<div class="endpoint" id="get-storage-accounts">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/storage-accounts</code></div>
+<h4>List storage accounts</h4>
+<h5>Parameters</h5>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>customer_id</td><td>query</td><td>string</td><td>no</td><td>Accounts of one customer</td></tr><tr><td>reseller_id</td><td>query</td><td>string</td><td>no</td><td>Accounts of one reseller&#x27;s customers</td></tr><tr><td>external_ref</td><td>query</td><td>string</td><td>no</td><td>Your subscription ID</td></tr><tr><td>status</td><td>query</td><td>string</td><td>no</td><td>Filter by status</td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: &quot;sta_2NV8WX&quot;,
+      &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;,
+      &quot;name&quot;: &quot;kestrel-backups&quot;,
+      &quot;region&quot;: &quot;eu-central&quot;,
+      &quot;plan&quot;: &quot;commit-500&quot;,
+      &quot;status&quot;: &quot;active&quot;
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}</code></pre>
+</div>
+<div class="endpoint" id="patch-storage-accounts-id">
+<div class="endpoint-head"><span class="method method-patch">PATCH</span><code class="path">/storage-accounts/{id}</code></div>
+<h4>Change the plan or name</h4>
+<p>A plan change takes effect on the first day of the next month and is shown in <code>pending_plan</code> until then. Sending the current plan removes a pending change.</p>
+<h5>Request body</h5>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>plan</td><td>string</td><td>no</td><td><code>payg</code>, <code>commit-500</code> or <code>commit-2500</code></td></tr><tr><td>name</td><td>string</td><td>no</td><td>New display name</td></tr></tbody></table></div>
+<h5>Example request</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;plan&quot;: &quot;commit-2500&quot;
+}</code></pre>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;sta_2NV8WX&quot;,
+  &quot;plan&quot;: &quot;commit-500&quot;,
+  &quot;pending_plan&quot;: {
+    &quot;plan&quot;: &quot;commit-2500&quot;,
+    &quot;effective_from&quot;: &quot;2026-12-01&quot;
+  }
+}</code></pre>
+</div>
+<div class="endpoint" id="post-storage-accounts-id-suspend">
+<div class="endpoint-head"><span class="method method-post">POST</span><code class="path">/storage-accounts/{id}/suspend</code></div>
+<h4>Suspend a storage account</h4>
+<p>Blocks S3 and console access, for example for non-payment. Data is kept and stored volume continues to be charged; requests and egress stop.</p>
+<h5>Request body</h5>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>reason</td><td>string</td><td>no</td><td><code>non_payment</code>, <code>customer_request</code>, <code>abuse</code> or <code>other</code></td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;sta_2NV8WX&quot;,
+  &quot;status&quot;: &quot;suspended&quot;,
+  &quot;suspended_at&quot;: &quot;2026-11-20T09:00:12Z&quot;
+}</code></pre>
+<h5>Errors</h5>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>409</td><td>invalid_status</td><td>Only an <code>active</code> account can be suspended</td></tr></tbody></table></div>
+</div>
+<div class="endpoint" id="post-storage-accounts-id-resume">
+<div class="endpoint-head"><span class="method method-post">POST</span><code class="path">/storage-accounts/{id}/resume</code></div>
+<h4>Resume a storage account</h4>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;sta_2NV8WX&quot;,
+  &quot;status&quot;: &quot;active&quot;
+}</code></pre>
+<h5>Errors</h5>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>409</td><td>invalid_status</td><td>Only a <code>suspended</code> account can be resumed</td></tr></tbody></table></div>
+</div>
+<div class="endpoint" id="post-storage-accounts-id-close">
+<div class="endpoint-head"><span class="method method-post">POST</span><code class="path">/storage-accounts/{id}/close</code></div>
+<h4>Close a storage account</h4>
+<p>Closes the account immediately: S3 access stops, metering stops and the account moves to <code>closing</code>. All data is permanently deleted 30 days later, when the account becomes <code>closed</code>. Objects under compliance-mode Object Lock are kept, and storage charged, until their retention ends. Usage up to the closing time is charged in the current billing period. To reopen an account during the closing period, contact partner support.</p>
+<h5>Request body</h5>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>reason</td><td>string</td><td>no</td><td>Free text</td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;sta_2NV8WX&quot;,
+  &quot;status&quot;: &quot;closing&quot;,
+  &quot;closed_at&quot;: &quot;2026-11-28T16:20:03Z&quot;,
+  &quot;data_deletion_date&quot;: &quot;2026-12-28&quot;
+}</code></pre>
+<h5>Errors</h5>
+<div class="table-wrap"><table><thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>409</td><td>invalid_status</td><td>The account is already <code>closing</code> or <code>closed</code></td></tr></tbody></table></div>
+</div><nav class="docs-pager"><a href="resellers.html">← Resellers</a><a href="usage.html">Usage →</a></nav></article></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-brand"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a><p>S3-compatible cloud object storage in five regions, sold directly and through partners worldwide.</p>
+<p class="small">Strativault, Inc.<br>1700 Lincoln Street, Suite 2600, Denver, CO 80203, United States</p></div>
+<div><h4>Products</h4><ul><li><a href="../products/hot-storage.html">Strativault Hot Storage</a></li><li><a href="../products/archive-storage.html">Strativault Archive Storage</a></li><li><a href="../products/backup-target.html">Strativault Backup Target</a></li><li><a href="../products/private-buckets.html">Strativault Object Lock and Private Buckets</a></li><li><a href="../products/managed-vault.html">Strativault Managed Vault</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="../developers.html">Developers</a></li><li><a href="../docs/index.html">Partner API reference</a></li><li><a href="../pricing.html">Pricing</a></li><li><a href="../solutions.html">Solutions</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="../company.html">About us</a></li><li><a href="../partners.html">Partner program</a></li><li><a href="../contact.html">Contact sales</a></li><li><a href="../contact.html?topic=support">Support</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="../legal/terms.html">Terms of service</a></li><li><a href="../legal/privacy.html">Privacy notice</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© 2026 Strativault, Inc.. All rights reserved.</span><span>strativault.example</span></div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webhooks | Strativault</title>
+<meta name="description" content="Storage account lifecycle, billing and catalog events pushed to your endpoint.">
+<meta property="og:title" content="Webhooks | Strativault">
+<meta property="og:description" content="Storage account lifecycle, billing and catalog events pushed to your endpoint.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>:root{--primary:#0e7490;--primary-dark:#155e75;--accent:#f59e0b;--ink:#0b1324;--hero-from:#082f49;--hero-to:#0e7490;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+</head>
+<body>
+<div class="announce"><a href="../products/archive-storage.html">New: Archive Storage is now available in Asia Pacific (Singapore) <span aria-hidden="true">→</span></a></div>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="../index.html" aria-label="Strativault home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a>
+<button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main"><a href="../products/index.html">Products</a><a href="../solutions.html">Solutions</a><a href="../pricing.html">Pricing</a><a href="../partners.html">Partners</a><a href="../developers.html" class="active">Developers</a><a href="../company.html">Company</a></nav>
+<div class="header-actions"><a class="link-quiet" href="../contact.html">Contact</a><a class="btn btn-primary btn-sm" href="../contact.html?topic=sales">Talk to sales</a></div>
+</div>
+</header>
+<main id="main">
+<section class="docs-hero"><div class="container"><p class="eyebrow"><a href="index.html">Strativault Partner API</a></p><h1>Webhooks</h1><p class="lead-dark">Storage account lifecycle, billing and catalog events pushed to your endpoint.</p></div></section>
+<section class="section"><div class="container docs-layout"><aside class="docs-nav"><p class="docs-nav-title">Partner API reference</p><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="authentication.html">Authentication</a><a href="catalog.html">Catalog and pricing</a><a href="customers.html">Customers</a><a href="resellers.html">Resellers</a><a href="storage-accounts.html">Storage accounts</a><a href="usage.html">Usage</a><a href="billing.html">Billing periods and charges</a><a href="webhooks.html" class="active">Webhooks</a><a class="docs-md" href="strativault-api.md">Download as Markdown</a></aside><article class="docs-content prose"><p>Register an HTTPS endpoint to receive events. Each delivery is signed with HMAC-SHA256 of the raw body in the <code>X-Strativault-Signature</code> header, using the endpoint&#x27;s signing secret shown once in the partner console. Failed deliveries (any status other than 2xx within 10 seconds) are retried with exponential backoff for 48 hours. Events can arrive more than once and out of order: use <code>id</code> to de-duplicate.</p>
+<div class="endpoint" id="post-webhooks">
+<div class="endpoint-head"><span class="method method-post">POST</span><code class="path">/webhooks</code></div>
+<h4>Register an endpoint</h4>
+<h5>Request body</h5>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>url</td><td>string</td><td>yes</td><td>HTTPS URL</td></tr><tr><td>events</td><td>array</td><td>yes</td><td>Event types, or <code>*</code> for all</td></tr><tr><td>description</td><td>string</td><td>no</td><td>Free text</td></tr></tbody></table></div>
+<h5>Example request</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;url&quot;: &quot;https://commerce.northpeak.example/hooks/strativault&quot;,
+  &quot;events&quot;: [
+    &quot;storage_account.*&quot;,
+    &quot;billing.period_closed&quot;
+  ]
+}</code></pre>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;whk_31QS&quot;,
+  &quot;url&quot;: &quot;https://commerce.northpeak.example/hooks/strativault&quot;,
+  &quot;events&quot;: [
+    &quot;storage_account.*&quot;,
+    &quot;billing.period_closed&quot;
+  ],
+  &quot;status&quot;: &quot;enabled&quot;
+}</code></pre>
+</div>
+<div class="endpoint" id="get-webhooks">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/webhooks</code></div>
+<h4>List endpoints</h4>
+</div>
+<div class="endpoint" id="delete-webhooks-id">
+<div class="endpoint-head"><span class="method method-delete">DELETE</span><code class="path">/webhooks/{id}</code></div>
+<h4>Delete an endpoint</h4>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Sent when</th></tr></thead><tbody><tr><td><code>storage_account.activated</code></td><td>Creation completed; endpoint ready</td></tr><tr><td><code>storage_account.failed</code></td><td>Creation failed</td></tr><tr><td><code>storage_account.plan_changed</code></td><td>A new plan took effect at the start of a month</td></tr><tr><td><code>storage_account.suspended</code> / <code>storage_account.resumed</code></td><td>Status changed</td></tr><tr><td><code>storage_account.closing</code></td><td>Account closed; data deletion scheduled</td></tr><tr><td><code>storage_account.closed</code></td><td>Data permanently deleted</td></tr><tr><td><code>customer.deleted</code></td><td>Customer deleted</td></tr><tr><td><code>billing.period_closed</code></td><td>A billing period closed and its final charges are available</td></tr><tr><td><code>billing.threshold_reached</code></td><td>A customer&#x27;s estimated charges for the open period passed a threshold set in the console</td></tr><tr><td><code>catalog.price_change_announced</code></td><td>A price change was added to <code>/catalog/price-changes</code></td></tr></tbody></table></div>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;evt_8XK2D0&quot;,
+  &quot;type&quot;: &quot;billing.period_closed&quot;,
+  &quot;created_at&quot;: &quot;2026-11-03T05:42:11Z&quot;,
+  &quot;data&quot;: {&quot;period&quot;: &quot;2026-10&quot;, &quot;currency&quot;: &quot;USD&quot;, &quot;customers&quot;: 412, &quot;cost_amount&quot;: 81344.07, &quot;invoice_number&quot;: &quot;SV-INV-2026-104417&quot;}
+}</code></pre>
+<pre class="code" data-lang="json"><code>{
+  &quot;id&quot;: &quot;evt_8XJ7P4&quot;,
+  &quot;type&quot;: &quot;storage_account.activated&quot;,
+  &quot;created_at&quot;: &quot;2026-11-02T10:45:58Z&quot;,
+  &quot;data&quot;: {&quot;storage_account_id&quot;: &quot;sta_2NV8WX&quot;, &quot;customer_id&quot;: &quot;cus_6TQ0ZP&quot;, &quot;external_ref&quot;: &quot;8C2E41D7-5B0A-4F6E-9D13-7A2B6E0C9F54&quot;, &quot;s3_endpoint&quot;: &quot;https://s3.eu-central.strativault.example&quot;}
+}</code></pre><nav class="docs-pager"><a href="billing.html">← Billing periods and charges</a><span></span></nav></article></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-brand"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a><p>S3-compatible cloud object storage in five regions, sold directly and through partners worldwide.</p>
+<p class="small">Strativault, Inc.<br>1700 Lincoln Street, Suite 2600, Denver, CO 80203, United States</p></div>
+<div><h4>Products</h4><ul><li><a href="../products/hot-storage.html">Strativault Hot Storage</a></li><li><a href="../products/archive-storage.html">Strativault Archive Storage</a></li><li><a href="../products/backup-target.html">Strativault Backup Target</a></li><li><a href="../products/private-buckets.html">Strativault Object Lock and Private Buckets</a></li><li><a href="../products/managed-vault.html">Strativault Managed Vault</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="../developers.html">Developers</a></li><li><a href="../docs/index.html">Partner API reference</a></li><li><a href="../pricing.html">Pricing</a></li><li><a href="../solutions.html">Solutions</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="../company.html">About us</a></li><li><a href="../partners.html">Partner program</a></li><li><a href="../contact.html">Contact sales</a></li><li><a href="../contact.html?topic=support">Support</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="../legal/terms.html">Terms of service</a></li><li><a href="../legal/privacy.html">Privacy notice</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© 2026 Strativault, Inc.. All rights reserved.</span><span>strativault.example</span></div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

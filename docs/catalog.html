@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog and pricing | Strativault</title>
+<meta name="description" content="Metered SKUs with partner cost and suggested retail price, plans and price change notices.">
+<meta property="og:title" content="Catalog and pricing | Strativault">
+<meta property="og:description" content="Metered SKUs with partner cost and suggested retail price, plans and price change notices.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>:root{--primary:#0e7490;--primary-dark:#155e75;--accent:#f59e0b;--ink:#0b1324;--hero-from:#082f49;--hero-to:#0e7490;--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}</style>
+</head>
+<body>
+<div class="announce"><a href="../products/archive-storage.html">New: Archive Storage is now available in Asia Pacific (Singapore) <span aria-hidden="true">→</span></a></div>
+<header class="site-header">
+<div class="container header-inner">
+<a class="brand" href="../index.html" aria-label="Strativault home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a>
+<button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="main-nav" aria-label="Main"><a href="../products/index.html">Products</a><a href="../solutions.html">Solutions</a><a href="../pricing.html">Pricing</a><a href="../partners.html">Partners</a><a href="../developers.html" class="active">Developers</a><a href="../company.html">Company</a></nav>
+<div class="header-actions"><a class="link-quiet" href="../contact.html">Contact</a><a class="btn btn-primary btn-sm" href="../contact.html?topic=sales">Talk to sales</a></div>
+</div>
+</header>
+<main id="main">
+<section class="docs-hero"><div class="container"><p class="eyebrow"><a href="index.html">Strativault Partner API</a></p><h1>Catalog and pricing</h1><p class="lead-dark">Metered SKUs with partner cost and suggested retail price, plans and price change notices.</p></div></section>
+<section class="section"><div class="container docs-layout"><aside class="docs-nav"><p class="docs-nav-title">Partner API reference</p><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="authentication.html">Authentication</a><a href="catalog.html" class="active">Catalog and pricing</a><a href="customers.html">Customers</a><a href="resellers.html">Resellers</a><a href="storage-accounts.html">Storage accounts</a><a href="usage.html">Usage</a><a href="billing.html">Billing periods and charges</a><a href="webhooks.html">Webhooks</a><a class="docs-md" href="strativault-api.md">Download as Markdown</a></aside><article class="docs-content prose"><p>Strativault is sold by measured usage. The catalog lists every <strong>meter</strong>: the metered SKU that appears in usage and charges, with its unit, region, your partner cost and the suggested retail price per unit, and the volume tiers where they apply. Meters are listed once per region; rates are the same in every region except <code>ap-southeast</code>, which carries a 10% uplift.</p>
+<p>There are no add-ons: Object Lock, versioning, lifecycle rules and the other features are included in every storage account, and everything chargeable is a meter.</p>
+<div class="endpoint" id="get-catalog-meters">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/catalog/meters</code></div>
+<h4>List meters</h4>
+<p>Returns every metered SKU you can resell. Prices are per unit in the requested currency. <code>tiers</code> lists the volume bands of tiered meters; <code>up_to</code> is <code>null</code> for the last band.</p>
+<h5>Parameters</h5>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>region</td><td>query</td><td>string</td><td>no</td><td>Meters of one region, for example <code>eu-central</code></td></tr><tr><td>plan</td><td>query</td><td>string</td><td>no</td><td><code>payg</code> (default), <code>commit-500</code> or <code>commit-2500</code>: rates for that plan</td></tr><tr><td>currency</td><td>query</td><td>string</td><td>no</td><td><code>USD</code> or <code>EUR</code>; default is the partner currency</td></tr><tr><td>status</td><td>query</td><td>string</td><td>no</td><td><code>active</code> (default) or <code>retired</code></td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;data&quot;: [
+    {
+      &quot;meter_id&quot;: &quot;SV-HOT-GBM&quot;,
+      &quot;name&quot;: &quot;Hot storage&quot;,
+      &quot;unit&quot;: &quot;GB-month&quot;,
+      &quot;region&quot;: &quot;eu-central&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;partner_cost&quot;: 0.0051,
+      &quot;suggested_retail_price&quot;: 0.0068,
+      &quot;tiers&quot;: [
+        {
+          &quot;from&quot;: 0,
+          &quot;up_to&quot;: 500000,
+          &quot;partner_cost&quot;: 0.0051,
+          &quot;suggested_retail_price&quot;: 0.0068
+        },
+        {
+          &quot;from&quot;: 500000,
+          &quot;up_to&quot;: null,
+          &quot;partner_cost&quot;: 0.00465,
+          &quot;suggested_retail_price&quot;: 0.0062
+        }
+      ],
+      &quot;status&quot;: &quot;active&quot;
+    },
+    {
+      &quot;meter_id&quot;: &quot;SV-ARC-GBM&quot;,
+      &quot;name&quot;: &quot;Archive storage&quot;,
+      &quot;unit&quot;: &quot;GB-month&quot;,
+      &quot;region&quot;: &quot;eu-central&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;partner_cost&quot;: 0.0016,
+      &quot;suggested_retail_price&quot;: 0.0021,
+      &quot;tiers&quot;: [],
+      &quot;status&quot;: &quot;active&quot;
+    },
+    {
+      &quot;meter_id&quot;: &quot;SV-EGR-GB&quot;,
+      &quot;name&quot;: &quot;Egress beyond the free allowance&quot;,
+      &quot;unit&quot;: &quot;GB&quot;,
+      &quot;region&quot;: &quot;eu-central&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;partner_cost&quot;: 0.0075,
+      &quot;suggested_retail_price&quot;: 0.01,
+      &quot;tiers&quot;: [],
+      &quot;status&quot;: &quot;active&quot;
+    },
+    {
+      &quot;meter_id&quot;: &quot;SV-REQ-A&quot;,
+      &quot;name&quot;: &quot;Class A requests&quot;,
+      &quot;unit&quot;: &quot;10,000 requests&quot;,
+      &quot;region&quot;: &quot;eu-central&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;partner_cost&quot;: 0.0034,
+      &quot;suggested_retail_price&quot;: 0.0045,
+      &quot;tiers&quot;: [],
+      &quot;status&quot;: &quot;active&quot;
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}</code></pre>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Meter ID</th><th>Name</th><th>Unit</th><th>Measured as</th></tr></thead><tbody><tr><td><code>SV-HOT-GBM</code></td><td>Hot storage</td><td>GB-month</td><td>Hourly samples of stored bytes in the <code>STANDARD</code> class, averaged over the month</td></tr><tr><td><code>SV-ARC-GBM</code></td><td>Archive storage</td><td>GB-month</td><td>Hourly samples of stored bytes in the <code>ARCHIVE</code> class, averaged over the month</td></tr><tr><td><code>SV-EGR-GB</code></td><td>Egress beyond the free allowance</td><td>GB</td><td>Bytes downloaded above the month&#x27;s GB-months stored</td></tr><tr><td><code>SV-REQ-A</code></td><td>Class A requests</td><td>10,000 requests</td><td>PUT, COPY, POST, LIST and restore requests</td></tr><tr><td><code>SV-REQ-B</code></td><td>Class B requests</td><td>10,000 requests</td><td>GET, HEAD and all other requests except DELETE</td></tr><tr><td><code>SV-PEP-HR</code></td><td>Private endpoint</td><td>Endpoint-hour</td><td>Hours each private endpoint exists</td></tr><tr><td><code>SV-COMMIT-MIN</code></td><td>Commit plan shortfall</td><td>USD</td><td>Minimum monthly spend minus the month&#x27;s charges, when positive</td></tr></tbody></table></div>
+<div class="endpoint" id="get-catalog-meters-meter-id">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/catalog/meters/{meter_id}</code></div>
+<h4>Get a meter</h4>
+<h5>Parameters</h5>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>meter_id</td><td>path</td><td>string</td><td>yes</td><td>Meter ID, for example <code>SV-ARC-GBM</code></td></tr><tr><td>region</td><td>query</td><td>string</td><td>yes</td><td>Region code</td></tr><tr><td>plan</td><td>query</td><td>string</td><td>no</td><td>Plan code; default <code>payg</code></td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;meter_id&quot;: &quot;SV-ARC-GBM&quot;,
+  &quot;name&quot;: &quot;Archive storage&quot;,
+  &quot;unit&quot;: &quot;GB-month&quot;,
+  &quot;region&quot;: &quot;eu-central&quot;,
+  &quot;plan&quot;: &quot;commit-500&quot;,
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;partner_cost&quot;: 0.00135,
+  &quot;suggested_retail_price&quot;: 0.0018,
+  &quot;tiers&quot;: [],
+  &quot;status&quot;: &quot;active&quot;
+}</code></pre>
+</div>
+<div class="endpoint" id="get-catalog-plans">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/catalog/plans</code></div>
+<h4>List plans</h4>
+<p>Pay-as-you-go has no minimum. Commit plans set a minimum monthly spend per storage account, at suggested retail price and at partner cost; consumption above the minimum is billed at the committed rates.</p>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;data&quot;: [
+    {
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;name&quot;: &quot;Pay-as-you-go&quot;,
+      &quot;minimum_monthly_spend&quot;: null
+    },
+    {
+      &quot;plan&quot;: &quot;commit-500&quot;,
+      &quot;name&quot;: &quot;Commit 500&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;minimum_monthly_spend&quot;: {
+        &quot;suggested_retail_price&quot;: 500.0,
+        &quot;partner_cost&quot;: 375.0
+      }
+    },
+    {
+      &quot;plan&quot;: &quot;commit-2500&quot;,
+      &quot;name&quot;: &quot;Commit 2,500&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;minimum_monthly_spend&quot;: {
+        &quot;suggested_retail_price&quot;: 2500.0,
+        &quot;partner_cost&quot;: 1875.0
+      }
+    }
+  ]
+}</code></pre>
+</div>
+<div class="endpoint" id="managed-vault-plans"><h4>Managed Vault plans: recurring fee plus pay per use</h4><p>Managed Vault plans combine a <strong>recurring</strong> base fee with <strong>pay-per-use</strong> overage. The base fee is one recurring line per storage account, billed in advance; the plan includes an allowance of Hot storage, egress and requests each month, and usage above the allowance is metered on the overage meters and billed in arrears. <code>GET /catalog/plans</code> returns them with <code>type</code> <code>recurring_plus_usage</code>. Partner cost is 25% below the suggested retail price on every meter. Overage rates in the table are suggested retail price per unit for Managed 250 / Managed 1,000.</p><h5>Example response</h5><pre class="code" data-lang="json"><code>{
+  &quot;data&quot;: [
+    {
+      &quot;plan&quot;: &quot;managed-250&quot;,
+      &quot;name&quot;: &quot;Managed 250&quot;,
+      &quot;type&quot;: &quot;recurring_plus_usage&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;billing_terms&quot;: [
+        &quot;monthly&quot;,
+        &quot;annual&quot;
+      ],
+      &quot;recurring_fee&quot;: {
+        &quot;meter_id&quot;: &quot;SV-MV-250-BASE&quot;,
+        &quot;unit&quot;: &quot;month&quot;,
+        &quot;suggested_retail_price&quot;: 250.0,
+        &quot;partner_cost&quot;: 187.5,
+        &quot;billed&quot;: &quot;in advance&quot;
+      },
+      &quot;included&quot;: {
+        &quot;hot_gb_months&quot;: 25000,
+        &quot;egress_gb&quot;: 25000,
+        &quot;class_a_requests&quot;: 5000000,
+        &quot;class_b_requests&quot;: 50000000
+      },
+      &quot;overage_meters&quot;: [
+        &quot;SV-MV-HOT-GBM&quot;,
+        &quot;SV-MV-EGR-GB&quot;,
+        &quot;SV-MV-REQ-A&quot;,
+        &quot;SV-MV-REQ-B&quot;
+      ]
+    },
+    {
+      &quot;plan&quot;: &quot;managed-1000&quot;,
+      &quot;name&quot;: &quot;Managed 1,000&quot;,
+      &quot;type&quot;: &quot;recurring_plus_usage&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;billing_terms&quot;: [
+        &quot;monthly&quot;,
+        &quot;annual&quot;
+      ],
+      &quot;recurring_fee&quot;: {
+        &quot;meter_id&quot;: &quot;SV-MV-1000-BASE&quot;,
+        &quot;unit&quot;: &quot;month&quot;,
+        &quot;suggested_retail_price&quot;: 1000.0,
+        &quot;partner_cost&quot;: 750.0,
+        &quot;billed&quot;: &quot;in advance&quot;
+      },
+      &quot;included&quot;: {
+        &quot;hot_gb_months&quot;: 120000,
+        &quot;egress_gb&quot;: 120000,
+        &quot;class_a_requests&quot;: 25000000,
+        &quot;class_b_requests&quot;: 250000000
+      },
+      &quot;overage_meters&quot;: [
+        &quot;SV-MV-HOT-GBM&quot;,
+        &quot;SV-MV-EGR-GB&quot;,
+        &quot;SV-MV-REQ-A&quot;,
+        &quot;SV-MV-REQ-B&quot;
+      ]
+    }
+  ]
+}</code></pre><div class="table-wrap"><table><thead><tr><th>Meter ID</th><th>Description</th><th>Unit</th><th>Overage rate (Managed 250 / Managed 1,000)</th></tr></thead><tbody><tr><td><code>SV-MV-HOT-GBM</code></td><td>Managed Vault Hot storage overage</td><td>GB-month</td><td>$0.0060 / $0.0050</td></tr><tr><td><code>SV-MV-EGR-GB</code></td><td>Managed Vault egress overage</td><td>GB</td><td>$0.0090 / $0.0070</td></tr><tr><td><code>SV-MV-REQ-A</code></td><td>Managed Vault Class A request overage</td><td>10,000 requests</td><td>$0.0040 / $0.0036</td></tr><tr><td><code>SV-MV-REQ-B</code></td><td>Managed Vault Class B request overage</td><td>10,000 requests</td><td>$0.0004 / $0.0003</td></tr></tbody></table></div><p>The two recurring meters are <code>SV-MV-250-BASE</code> and <code>SV-MV-1000-BASE</code> (unit <code>month</code>). Create a storage account with <code>"plan": "managed-250"</code> or <code>"managed-1000"</code> to put it on a plan; plan changes take effect on the first day of the next month.</p></div>
+<div class="endpoint" id="get-catalog-price-changes">
+<div class="endpoint-head"><span class="method method-get">GET</span><code class="path">/catalog/price-changes</code></div>
+<h4>List announced price changes</h4>
+<p>Price changes take effect on the first day of a month and are listed at least 30 days before. The <code>catalog.price_change_announced</code> webhook is sent when one is added.</p>
+<h5>Parameters</h5>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody><tr><td>effective_from</td><td>query</td><td>date</td><td>no</td><td>Changes effective on or after this date</td></tr></tbody></table></div>
+<h5>Example response</h5>
+<pre class="code" data-lang="json"><code>{
+  &quot;data&quot;: [
+    {
+      &quot;meter_id&quot;: &quot;SV-EGR-GB&quot;,
+      &quot;region&quot;: &quot;*&quot;,
+      &quot;plan&quot;: &quot;payg&quot;,
+      &quot;currency&quot;: &quot;USD&quot;,
+      &quot;effective_from&quot;: &quot;2027-01-01&quot;,
+      &quot;suggested_retail_price&quot;: {
+        &quot;from&quot;: 0.01,
+        &quot;to&quot;: 0.009
+      },
+      &quot;partner_cost&quot;: {
+        &quot;from&quot;: 0.0075,
+        &quot;to&quot;: 0.00675
+      }
+    }
+  ]
+}</code></pre>
+</div><nav class="docs-pager"><a href="authentication.html">← Authentication</a><a href="customers.html">Customers →</a></nav></article></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-grid">
+<div class="footer-brand"><a class="brand" href="../index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7" rx="2" fill="var(--primary)"/><rect x="4" y="13" width="24" height="7" rx="2" fill="var(--accent)"/><rect x="4" y="22" width="24" height="7" rx="2" fill="var(--primary)" opacity=".6"/></svg><span class="wordmark">Strativault</span></a><p>S3-compatible cloud object storage in five regions, sold directly and through partners worldwide.</p>
+<p class="small">Strativault, Inc.<br>1700 Lincoln Street, Suite 2600, Denver, CO 80203, United States</p></div>
+<div><h4>Products</h4><ul><li><a href="../products/hot-storage.html">Strativault Hot Storage</a></li><li><a href="../products/archive-storage.html">Strativault Archive Storage</a></li><li><a href="../products/backup-target.html">Strativault Backup Target</a></li><li><a href="../products/private-buckets.html">Strativault Object Lock and Private Buckets</a></li><li><a href="../products/managed-vault.html">Strativault Managed Vault</a></li></ul></div>
+<div><h4>Resources</h4><ul><li><a href="../developers.html">Developers</a></li><li><a href="../docs/index.html">Partner API reference</a></li><li><a href="../pricing.html">Pricing</a></li><li><a href="../solutions.html">Solutions</a></li></ul></div>
+<div><h4>Company</h4><ul><li><a href="../company.html">About us</a></li><li><a href="../partners.html">Partner program</a></li><li><a href="../contact.html">Contact sales</a></li><li><a href="../contact.html?topic=support">Support</a></li></ul></div>
+<div><h4>Legal</h4><ul><li><a href="../legal/terms.html">Terms of service</a></li><li><a href="../legal/privacy.html">Privacy notice</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© 2026 Strativault, Inc.. All rights reserved.</span><span>strativault.example</span></div>
+</footer>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
